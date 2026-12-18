@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>国脉寻迹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepbg: '#14262C',      // 深青灰主色
+            deepcard: '#1C333B',    // 深青灰次级卡片
+            hwy: '#F5B82E',         // 公路黄
+            snow: '#F4F6F7',        // 雪山白
+            ink: '#1A2B30',         // 正文主色
+            muted: '#64767C',       // 辅助文字色
+            danger: '#E05246',      // 高反警示红
+            safe: '#2F9E78',        // 畅通生态绿
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #0E1B1F;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 桌面端居中微信视口阴影 */
+    @media (min-width: 520px) {
+      .wx-shell {
+        height: min(844px, 94vh);
+        width: 390px;
+        border-radius: 40px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+    /* 手机端直接全屏铺满 */
+    @media (max-width: 519px) {
+      .wx-shell {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+      }
+    }
+
+    /* 路线流动虚线动画 */
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+    .route-dash {
+      stroke-dasharray: 6 4;
+      animation: dashMove 1.8s linear infinite;
+    }
+
+    /* 非遗声景波形动画 */
+    @keyframes eqBar {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+    .eq-bar {
+      animation: eqBar 0.7s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.16s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.08s; }
+
+    /* 页面切换滑入淡出动画 */
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 海拔剖面折线绘制动画 */
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+    .elev-draw {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: drawLine 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 地图节点呼吸光晕 */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.55; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s ease-out infinite;
+    }
+
+    /* 打卡水波纹与弹性反馈 */
+    @keyframes checkRipple {
+      0% { box-shadow: 0 0 0 0 rgba(47, 158, 120, 0.55); transform: scale(0.94); }
+      60% { box-shadow: 0 0 0 12px rgba(47, 158, 120, 0); transform: scale(1.04); }
+      100% { box-shadow: 0 0 0 0 rgba(47, 158, 120, 0); transform: scale(1); }
+    }
+    .btn-check-pop {
+      animation: checkRipple 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 底部 TabBar 激活弹性跳动 */
+    @keyframes tabBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18) translateY(-2px); }
+      100% { transform: scale(1); }
+    }
+    .tab-active-bounce svg {
+      animation: tabBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 路况状态呼吸灯 */
+    @keyframes statusBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .status-dot {
+      animation: statusBlink 1.5s ease-in-out infinite;
+    }
+
+    /* 已解锁勋章斜向扫光 */
+    @keyframes badgeSheen {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    .badge-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .badge-sheen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(245, 184, 46, 0.24), transparent);
+      animation: badgeSheen 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* 3D 纪念勋章翻转 */
+    .perspective { perspective: 1000px; }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .is-flipped { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* 微信原生滑块美化 */
+    input[type="range"].wx-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #E2E8EA;
+      outline: none;
+    }
+    input[type="range"].wx-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #14262C;
+      box-shadow: 0 2px 8px rgba(20, 38, 44, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].wx-slider.yellow::-webkit-slider-thumb {
+      border-color: #F5B82E;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center overflow-hidden font-sans">
+
+  <!-- 真实微信小程序视口容器 -->
+  <div class="wx-shell relative bg-snow flex flex-col overflow-hidden select-none">
+
+    <!-- 1. 顶部 iOS 状态栏 + 微信小程序原生胶囊导航栏 -->
+    <header class="bg-deepbg text-white shrink-0 z-30">
+      <!-- iOS 状态栏 -->
+      <div class="h-10 px-6 flex items-center justify-between text-[12px] font-semibold tracking-tight">
+        <span id="statusTime">22:32</span>
+        <div class="flex items-center gap-1.5">
+          <!-- 信号格 -->
+          <svg class="w-4 h-3" viewBox="0 0 18 12" fill="currentColor">
+            <rect x="0" y="8" width="3" height="4" rx="1"/>
+            <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
+            <rect x="9" y="3" width="3" height="9" rx="1"/>
+            <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+          </svg>
+          <span class="text-[11px] font-bold">5G</span>
+          <!-- 电池 -->
+          <div class="flex items-center gap-0.5">
+            <div class="w-5 h-2.5 border border-white/75 rounded-[3px] p-[1.5px]">
+              <div class="w-full h-full bg-white rounded-[1px]"></div>
+            </div>
+            <div class="w-[2px] h-1 bg-white/70 rounded-r"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 微信小程序导航栏（标题居中 + 右侧标准胶囊按钮） -->
+      <div class="relative h-11 px-3 flex items-center justify-center">
+        <h1 id="navBarTitle" class="text-[17px] font-semibold tracking-wide text-white">国道漫游</h1>
+        <!-- 音效开关按钮（胶囊左侧） -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="absolute right-[98px] w-8 h-8 rounded-full flex items-center justify-center bg-black/20 border border-white/15 text-white/90 active:scale-90 transition" aria-label="音效开关" title="开启/静音">
+          <svg id="soundOnIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <!-- 微信标准胶囊按钮 ··· | ◯ -->
+        <div class="absolute right-3 flex items-center bg-black/25 border border-white/20 rounded-full h-8 px-3 gap-2.5 backdrop-blur-sm">
+          <button onclick="showWxToast('已生成转发卡片')" class="flex items-center gap-[3px] active:opacity-60" aria-label="更多">
+            <span class="w-[3.5px] h-[3.5px] rounded-full bg-white"></span>
+            <span class="w-[5px] h-[5px] rounded-full bg-white"></span>
+            <span class="w-[3.5px] h-[3.5px] rounded-full bg-white"></span>
+          </button>
+          <span class="w-[1px] h-4 bg-white/25"></span>
+          <button onclick="showWxToast('已添加至我的小程序')" class="w-[17px] h-[17px] rounded-full border-[1.8px] border-white flex items-center justify-center active:opacity-60" aria-label="关闭">
+            <span class="w-[6px] h-[6px] rounded-full bg-white"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 主滚动内容区 -->
+    <main id="scrollBody" class="flex-1 overflow-y-auto no-scrollbar pb-6 bg-snow">
+
+      <!-- ==================== TAB 1：国道漫游 ==================== -->
+      <section id="page-roam" class="pb-2">
+        <!-- 深青灰视觉头与线路切换 -->
+        <div class="bg-deepbg text-white px-4 pt-1 pb-5 rounded-b-[28px]">
+          <div id="routeTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
+            <!-- JS 渲染 G318 / G312 / G219 -->
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <h2 id="heroTitle" class="font-serif text-[22px] font-bold tracking-wide leading-tight">G318 川藏南线</h2>
+              <p id="heroSub" class="text-[12px] text-white/70 mt-1">中国人的景观大道 · 上海—聂拉木</p>
+            </div>
+            <span id="heroTag" class="shrink-0 px-2.5 py-0.5 rounded-full bg-hwy/20 text-hwy border border-hwy/35 text-[10px] font-semibold">景观大道</span>
+          </div>
+
+          <!-- 三项核心指标 -->
+          <div class="grid grid-cols-3 gap-2 mt-4 bg-deepcard rounded-2xl py-3 px-2 text-center border border-white/5">
+            <div>
+              <div id="metricKm" class="text-[15px] font-bold text-hwy tracking-tight">5,476 km</div>
+              <div class="text-[10px] text-white/60 mt-0.5">全长里程</div>
+            </div>
+            <div class="border-x border-white/10">
+              <div id="metricAlt" class="text-[15px] font-bold text-hwy tracking-tight">5,130 m</div>
+              <div class="text-[10px] text-white/60 mt-0.5">最高海拔</div>
+            </div>
+            <div>
+              <div id="metricSeason" class="text-[15px] font-bold text-hwy tracking-tight">5–10月</div>
+              <div class="text-[10px] text-white/60 mt-0.5">最佳季节</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3.5 pt-3.5 space-y-3">
+          <!-- 动态 SVG 路线轮廓图 -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-[0_4px_16px_rgba(20,38,44,0.05)]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[13px] font-bold text-ink">路线地理轮廓</span>
+              <span class="text-[10px] text-muted">点击地标节点联动海拔</span>
+            </div>
+            <div class="w-full h-36 bg-deepbg rounded-xl overflow-hidden relative">
+              <svg viewBox="0 0 340 160" class="w-full h-full">
+                <!-- 经纬网格 -->
+                <g stroke="rgba(255,255,255,0.06)" stroke-width="0.6" stroke-dasharray="2 3">
+                  <line x1="0" y1="40" x2="340" y2="40"/>
+                  <line x1="0" y1="80" x2="340" y2="80"/>
+                  <line x1="0" y1="120" x2="340" y2="120"/>
+                  <line x1="85" y1="0" x2="85" y2="160"/>
+                  <line x1="170" y1="0" x2="170" y2="160"/>
+                  <line x1="255" y1="0" x2="255" y2="160"/>
+                </g>
+                <!-- 简化中国轮廓 -->
+                <path d="M46,52 L82,28 L130,42 L178,44 L228,24 L274,16 L298,36 L276,66 L266,94 L280,116 L252,142 L212,148 L184,138 L156,148 L130,132 L86,122 L44,104 L28,78 Z"
+                      fill="#1C333B" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                <!-- 其余国道底线 -->
+                <g stroke="rgba(255,255,255,0.14)" stroke-width="1.3" fill="none" stroke-linecap="round">
+                  <path d="M272,98 Q222,102 180,106 T104,114"/>
+                  <path d="M272,98 Q206,78 148,62 T58,44"/>
+                  <path d="M62,34 Q48,80 86,112 T182,144"/>
+                </g>
+                <!-- 当前高亮动态轨迹 -->
+                <path id="svgGlowPath" d="" stroke="#F5B82E" stroke-width="6" stroke-opacity="0.25" fill="none" stroke-linecap="round"/>
+                <path id="svgMainPath" d="" stroke="#F5B82E" stroke-width="2.4" fill="none" stroke-linecap="round" class="route-dash"/>
+                <!-- 沿路线巡游的发光光点 -->
+                <circle id="svgTravelDot" r="3.2" fill="#FFFFFF" stroke="#F5B82E" stroke-width="2">
+                  <animateMotion id="svgTravelAnim" dur="6s" repeatCount="indefinite" rotate="auto" path="M272,98 Q222,102 180,106 T104,114"/>
+                </circle>
+                <!-- 节点容器 -->
+                <g id="svgMapNodes"></g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 实时海拔剖面图 -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-[0_4px_16px_rgba(20,38,44,0.05)]">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[13px] font-bold text-ink">实时海拔剖面图</span>
+              <span id="selectedStopBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-hwy/20 text-[#946800]">成都 · 500m</span>
+            </div>
+            <svg id="altSvg" viewBox="0 0 320 96" class="w-full h-24 overflow-visible"></svg>
+            <p id="selectedStopDesc" class="text-[12px] text-muted leading-relaxed mt-2 pt-2 border-t border-slate-100"></p>
+          </div>
+
+          <!-- 一键进入路书 -->
+          <button onclick="switchWxTab('roadbook')" class="w-full bg-deepbg text-white rounded-2xl p-4 flex items-center justify-between shadow-md active:scale-[0.99] transition">
+            <div class="text-left">
+              <div class="text-[14px] font-bold">进入沿途路书打卡</div>
+              <div id="enterRbSub" class="text-[11px] text-white/65 mt-0.5">查看 5 个关键站点与非遗声音导览</div>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-hwy text-deepbg flex items-center justify-center font-bold text-base">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2：沿途路书 ==================== -->
+      <section id="page-roadbook" class="hidden px-3.5 pt-3.5 pb-4 space-y-3">
+        <!-- 打卡进度卡片 -->
+        <div class="bg-white rounded-2xl p-4 shadow-[0_4px_16px_rgba(20,38,44,0.05)]">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <div id="rbRouteName" class="text-[14px] font-bold text-ink">G318 川藏南线</div>
+              <div class="text-[11px] text-muted mt-0.5">沿途文化与地标打卡进度</div>
+            </div>
+            <div class="text-right">
+              <span id="rbRatio" class="text-[18px] font-bold text-deepbg">1</span>
+              <span id="rbTotal" class="text-[12px] text-muted">/ 5 站</span>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="rbProgressFill" class="h-full bg-hwy rounded-full transition-all duration-300" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <!-- 站点时间轴列表 -->
+        <div id="rbTimeline" class="space-y-3">
+          <!-- JS 动态渲染 -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3：安全补给 ==================== -->
+      <section id="page-safety" class="hidden px-3.5 pt-3.5 pb-4 space-y-3">
+        <!-- 实时垭口路况 -->
+        <div class="bg-white rounded-2xl p-4 shadow-[0_4px_16px_rgba(20,38,44,0.05)]">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-[14px] font-bold text-ink">实时垭口路况</h3>
+            <span class="text-[10px] text-safe bg-safe/10 px-2 py-0.5 rounded-full font-semibold">实时更新</span>
+          </div>
+          <div id="roadConditions" class="divide-y divide-slate-100">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+
+        <!-- 血氧 SpO₂ 与海拔联动高反自测 -->
+        <div class="bg-white rounded-2xl p-4 shadow-[0_4px_16px_rgba(20,38,44,0.05)] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[14px] font-bold text-ink">血氧 SpO₂ 高反自测</h3>
+            <span class="text-[10px] text-muted">滑动实时评估</span>
+          </div>
+
+          <!-- 海拔滑块 -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-[12px]">
+              <span class="text-muted">当前海拔高度</span>
+              <span id="altValText" class="font-bold text-deepbg text-[14px]">3,600 m</span>
+            </div>
+            <input id="altRange" type="range" min="500" max="5500" step="100" value="3600" oninput="updateRisk()" class="wx-slider" />
+          </div>
+
+          <!-- 血氧滑块 -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-[12px]">
+              <span class="text-muted">血氧饱和度 (SpO₂)</span>
+              <span id="spo2ValText" class="font-bold text-safe text-[15px]">92%</span>
+            </div>
+            <input id="spo2Range" type="range" min="68" max="100" step="1" value="92" oninput="updateRisk()" class="wx-slider yellow" />
+          </div>
+
+          <!-- 诊断结果卡片 -->
+          <div id="riskCard" class="rounded-xl p-3.5 transition-colors">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4：我的勋章 ==================== -->
+      <section id="page-badges" class="hidden px-3.5 pt-3.5 pb-4 space-y-3.5">
+        <!-- 深青灰里程统计卡 -->
+        <div class="bg-deepbg text-white rounded-2xl p-4 shadow-md">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-full bg-hwy text-deepbg flex items-center justify-center font-serif font-bold text-lg">
+              行
+            </div>
+            <div>
+              <div class="text-[15px] font-bold">山河行者</div>
+              <div class="text-[11px] text-white/60 mt-0.5">探索中国国家公路里程</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 bg-deepcard rounded-xl py-3 text-center border border-white/5">
+            <div>
+              <div id="statSpotsDone" class="text-[18px] font-bold text-hwy">1</div>
+              <div class="text-[10px] text-white/60 mt-0.5">已点亮站点</div>
+            </div>
+            <div class="border-x border-white/10">
+              <div id="statTotalKm" class="text-[18px] font-bold text-white">520</div>
+              <div class="text-[10px] text-white/60 mt-0.5">探索里程(km)</div>
+            </div>
+            <div>
+              <div id="statBadgesDone" class="text-[18px] font-bold text-safe">1 / 4</div>
+              <div class="text-[10px] text-white/60 mt-0.5">已解锁勋章</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x2 可翻转 3D 勋章墙 -->
+        <div>
+          <div class="flex items-center justify-between px-0.5 mb-2.5">
+            <span class="text-[13px] font-bold text-ink">纪念勋章墙</span>
+            <span class="text-[10px] text-muted">点击卡片翻转查看故事</span>
+          </div>
+          <div id="badgeGrid" class="grid grid-cols-2 gap-3">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 3. 真实微信小程序底部原生 TabBar -->
+    <nav class="bg-deepbg text-white/55 border-t border-white/10 shrink-0 pb-[env(safe-area-inset-bottom)] z-30">
+      <div class="h-[56px] grid grid-cols-4 items-center">
+        <button onclick="switchWxTab('roam')" data-tab="roam" class="wx-tab flex flex-col items-center justify-center gap-0.5 h-full text-hwy">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>
+          </svg>
+          <span class="text-[10px] font-medium">国道漫游</span>
+        </button>
+
+        <button onclick="switchWxTab('roadbook')" data-tab="roadbook" class="wx-tab flex flex-col items-center justify-center gap-0.5 h-full">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+            <line x1="9" y1="3" x2="9" y2="18"/>
+            <line x1="15" y1="6" x2="15" y2="21"/>
+          </svg>
+          <span class="text-[10px] font-medium">沿途路书</span>
+        </button>
+
+        <button onclick="switchWxTab('safety')" data-tab="safety" class="wx-tab flex flex-col items-center justify-center gap-0.5 h-full">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span class="text-[10px] font-medium">安全补给</span>
+        </button>
+
+        <button onclick="switchWxTab('badges')" data-tab="badges" class="wx-tab flex flex-col items-center justify-center gap-0.5 h-full">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="6"/>
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+          </svg>
+          <span class="text-[10px] font-medium">我的勋章</span>
+        </button>
+      </div>
+      <!-- 桌面视口底部 Home Bar -->
+      <div class="hidden sm:flex justify-center pb-2 pt-0.5">
+        <div class="w-32 h-1 bg-white/30 rounded-full"></div>
+      </div>
+    </nav>
+
+    <!-- 微信原生风格轻提示 Toast -->
+    <div id="wxToast" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/80 text-white text-[13px] px-5 py-3 rounded-xl shadow-xl z-50 backdrop-blur-sm pointer-events-none text-center whitespace-nowrap">
+    </div>
+
+  </div>
+
+  <script>
+    // ==================== 数据模型 ====================
+    const ROUTES = {
+      G318: {
+        id: 'G318',
+        name: 'G318 川藏南线',
+        sub: '中国人的景观大道 · 上海—聂拉木',
+        tag: '景观大道',
+        km: '5,476 km',
+        alt: '5,130 m',
+        season: '5–10月',
+        path: 'M272,98 Q222,102 180,106 T104,114',
+        stops: [
+          { id: 'g318-1', km: 'K2076', name: '成都', alt: 500, x: 208, y: 103, warn: false, desc: '川藏进藏大本营，平原烟火气与茶马文化交融之地。', audio: '宽窄巷子与茶馆非遗声景' },
+          { id: 'g318-2', km: 'K2490', name: '折多山垭口', alt: 4298, x: 178, y: 106, warn: true, desc: '康巴第一关，自此正式进入青藏高原高海拔路段。', audio: '康定情歌与高原风声记录' },
+          { id: 'g318-3', km: 'K2750', name: '理塘', alt: 4014, x: 152, y: 109, warn: true, desc: '世界高城天空之城，毛娅大草原与雪山遥遥相望。', audio: '仓央嘉措诗歌吟诵原声' },
+          { id: 'g318-4', km: 'K3400', name: '东达山', alt: 5130, x: 126, y: 111, warn: true, desc: '川藏南线最高垭口，空气稀薄需注意防寒与吸氧。', audio: '雪山垭口经幡环境声' },
+          { id: 'g318-5', km: 'K4600', name: '拉萨', alt: 3650, x: 104, y: 114, warn: false, desc: '日光之城，布达拉宫广场见证每一段圆满奔赴。', audio: '八廓街转经筒与颂钵原声' }
+        ]
+      },
+      G312: {
+        id: 'G312',
+        name: 'G312 丝路国道',
+        sub: '横贯东西的文明动脉 · 上海—霍尔果斯',
+        tag: '历史丝路',
+        km: '4,967 km',
+        alt: '3,010 m',
+        season: '4–10月',
+        path: 'M272,98 Q206,78 148,62 T58,44',
+        stops: [
+          { id: 'g312-1', km: 'K1470', name: '西安', alt: 410, x: 204, y: 78, warn: false, desc: '十三朝古都，古丝绸之路东方起点与华夏文明中枢。', audio: '秦腔选段与钟楼晨鼓' },
+          { id: 'g312-2', km: 'K2110', name: '兰州', alt: 1520, x: 168, y: 68, warn: false, desc: '黄河穿城而过的金城重镇，西北公路交通咽喉。', audio: '黄河号子与兰州鼓子' },
+          { id: 'g312-3', km: 'K2860', name: '嘉峪关', alt: 1650, x: 132, y: 58, warn: false, desc: '明长城西端天下第一雄关，大漠孤烟与边塞史诗。', audio: '戈壁风沙与边塞诗词' },
+          { id: 'g312-4', km: 'K3210', name: '敦煌', alt: 1130, x: 96, y: 51, warn: false, desc: '莫高窟与鸣沙山月牙泉，千年人类艺术宝库。', audio: '敦煌飞天古乐复原曲' },
+          { id: 'g312-5', km: 'K4890', name: '霍尔果斯', alt: 780, x: 58, y: 44, warn: false, desc: '中哈边境百年口岸，现代丝路西大门。', audio: '口岸驼铃与丝路交响' }
+        ]
+      },
+      G219: {
+        id: 'G219',
+        name: 'G219 国之大道',
+        sub: '世界海拔最高边境公路 · 喀纳斯—东兴',
+        tag: '边境大动脉',
+        km: '10,065 km',
+        alt: '5,378 m',
+        season: '6–9月',
+        path: 'M62,34 Q48,80 86,112 T182,144',
+        stops: [
+          { id: 'g219-1', km: 'K0', name: '喀纳斯', alt: 1374, x: 62, y: 34, warn: false, desc: '阿尔泰山麓翡翠湖泊，G219 北疆璀璨起点。', audio: '图瓦人呼麦与森林水声' },
+          { id: 'g219-2', km: 'K2450', name: '叶城', alt: 1360, x: 55, y: 74, warn: false, desc: '新藏线零公里界碑所在地，昆仑山门户。', audio: '维吾尔弹拨尔旋律' },
+          { id: 'g219-3', km: 'K2940', name: '界山达坂', alt: 5378, x: 78, y: 102, warn: true, desc: 'G219 极高海拔垭口，直面极寒与稀薄空气。', audio: '极高海拔巡护记录' },
+          { id: 'g219-4', km: 'K3560', name: '冈仁波齐', alt: 4650, x: 114, y: 122, warn: true, desc: '神山圣湖交相辉映，古老象雄文明发源地。', audio: '高原牧歌与风声采样' },
+          { id: 'g219-5', km: 'K10065', name: '东兴', alt: 15, x: 182, y: 144, warn: false, desc: '北部湾畔中越口岸，从雪山直抵南海浪花。', audio: '京族独弦琴与海浪声' }
+        ]
+      }
+    };
+
+    const ROAD_CONDITIONS = [
+      { name: '折多山垭口 (4,298m)', detail: '局部阵雪 · -2℃ · 建议携带防滑链', status: '谨慎', cls: 'bg-hwy/20 text-[#8E6400]' },
+      { name: '东达山垭口 (5,130m)', detail: '路面干燥 · 横风较大 · 正常通行', status: '畅通', cls: 'bg-safe/15 text-safe' },
+      { name: '界山达坂 (5,378m)', detail: '阵风7级 · 冻土段夜间临时管制', status: '管制', cls: 'bg-danger/15 text-danger' }
+    ];
+
+    const BADGES = [
+      { id: 'b1', name: '启程者', need: 1, icon: '🧭', story: '车轮滚滚，点亮你在国家公路上的第一处坐标。' },
+      { id: 'b2', name: '高原先锋', need: 2, icon: '🏔️', story: '跨越四千米雪山垭口，感受云端之上的辽阔。' },
+      { id: 'b3', name: '非遗行者', need: 3, icon: '🎵', story: '聆听沿途风物与民歌，把山河记忆装进行囊。' },
+      { id: 'b4', name: '国脉勋章', need: 5, icon: '🏅', story: '致敬中国公路建设者，收藏完整数字纪念章。' }
+    ];
+
+    let state = {
+      routeId: 'G318',
+      stopIdx: 0,
+      checkedIds: ['g318-1'],
+      playingId: '',
+      flippedIds: [],
+      lastCheckedId: '',
+      lastRiskHigh: false,
+      soundEnabled: true
+    };
+
+    // ==================== Web Audio API 实时音效引擎 ====================
+    let audioCtx = null;
+    let ambientTimer = null;
+    let windNode = null;
+
+    function ensureAudio() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+      if (!state.soundEnabled) {
+        stopAmbient();
+        showWxToast('🔇 已静音');
+      } else {
+        playTap();
+        showWxToast('🔊 音效已开启');
+      }
+    }
+
+    // 1. 轻脆 UI 点击音效
+    function playTap() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.055);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    }
+
+    // 2. 打卡成功上行和弦
+    function playCheckChime() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.065;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.45);
+      });
+    }
+
+    // 3. 高风险预警脉冲音
+    function playAlertPulse() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [0, 0.2].forEach(offset => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + offset;
+        osc.frequency.setValueAtTime(440, t);
+        osc.frequency.exponentialRampToValueAtTime(330, t + 0.14);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.17);
+      });
+    }
+
+    // 4. 勋章 3D 翻转金属风声
+    function playFlipSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.075, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    // 5. 非遗五声音阶环境声景（拨弦 + 轻微高原风声）
+    function startAmbient() {
+      stopAmbient();
+      const ctx = ensureAudio();
+      if (!ctx) return;
+
+      // 柔和风声底噪
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 420;
+      filter.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.value = 0.02;
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start();
+      windNode = { noise, nGain };
+
+      // 中国五声音阶拨弦
+      const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+      const pluck = () => {
+        if (!state.playingId || !state.soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freq = scale[Math.floor(Math.random() * scale.length)];
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.055, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.45);
+      };
+      pluck();
+      ambientTimer = setInterval(pluck, 1300);
+    }
+
+    function stopAmbient() {
+      if (ambientTimer) {
+        clearInterval(ambientTimer);
+        ambientTimer = null;
+      }
+      if (windNode) {
+        try { windNode.noise.stop(); } catch (e) {}
+        windNode = null;
+      }
+    }
+
+    // ==================== 初始化 ====================
+    window.onload = () => {
+      renderRouteTabs();
+      renderRoam();
+      renderRoadbook();
+      renderConditions();
+      updateRisk();
+      renderBadges();
+    };
+
+    // ==================== 底部 TabBar 切换 ====================
+    function switchWxTab(tabId) {
+      playTap();
+      const titles = {
+        roam: '国道漫游',
+        roadbook: '沿途路书',
+        safety: '安全补给',
+        badges: '我的勋章'
+      };
+      document.getElementById('navBarTitle').innerText = titles[tabId];
+      ['roam', 'roadbook', 'safety', 'badges'].forEach(id => {
+        const el = document.getElementById('page-' + id);
+        if (id === tabId) {
+          el.classList.remove('hidden', 'page-enter');
+          void el.offsetWidth;
+          el.classList.add('page-enter');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.wx-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('text-hwy', active);
+        btn.classList.toggle('text-white/55', !active);
+        btn.classList.toggle('tab-active-bounce', active);
+      });
+      document.getElementById('scrollBody').scrollTop = 0;
+
+      if (tabId === 'roadbook') renderRoadbook();
+      if (tabId === 'badges') renderBadges();
+    }
+
+    // ==================== TAB 1：国道漫游 ====================
+    function renderRouteTabs() {
+      const box = document.getElementById('routeTabs');
+      box.innerHTML = Object.values(ROUTES).map(r => {
+        const active = r.id === state.routeId;
+        return `<button onclick="selectRoute('${r.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition ${active ? 'bg-hwy text-deepbg' : 'bg-white/10 text-white/85 active:bg-white/20'}">${r.name}</button>`;
+      }).join('');
+    }
+
+    function selectRoute(id) {
+      playTap();
+      state.routeId = id;
+      state.stopIdx = 0;
+      renderRouteTabs();
+      renderRoam();
+    }
+
+    function renderRoam() {
+      const r = ROUTES[state.routeId];
+      document.getElementById('heroTitle').innerText = r.name;
+      document.getElementById('heroSub').innerText = r.sub;
+      document.getElementById('heroTag').innerText = r.tag;
+      document.getElementById('metricKm').innerText = r.km;
+      document.getElementById('metricAlt').innerText = r.alt;
+      document.getElementById('metricSeason').innerText = r.season;
+      document.getElementById('enterRbSub').innerText = `查看 ${r.stops.length} 个关键站点与非遗声音导览`;
+
+      document.getElementById('svgGlowPath').setAttribute('d', r.path);
+      document.getElementById('svgMainPath').setAttribute('d', r.path);
+      const travelAnim = document.getElementById('svgTravelAnim');
+      if (travelAnim) travelAnim.setAttribute('path', r.path);
+
+      // 渲染地图节点
+      document.getElementById('svgMapNodes').innerHTML = r.stops.map((s, idx) => {
+        const active = idx === state.stopIdx;
+        return `
+          <g onclick="selectStop(${idx})" class="cursor-pointer">
+            ${active ? `<circle cx="${s.x}" cy="${s.y}" r="6" fill="none" stroke="#F5B82E" stroke-width="1.5" class="pulse-ring"/>` : ''}
+            <circle cx="${s.x}" cy="${s.y}" r="${active ? 8 : 5}" fill="${active ? '#F5B82E' : '#2F9E78'}" fill-opacity="0.35"/>
+            <circle cx="${s.x}" cy="${s.y}" r="${active ? 4 : 2.6}" fill="${active ? '#F5B82E' : '#FFFFFF'}" stroke="#14262C" stroke-width="1"/>
+            <text x="${s.x}" y="${s.y - 8}" text-anchor="middle" fill="${active ? '#F5B82E' : 'rgba(255,255,255,0.75)'}" font-size="${active ? 9 : 7.5}" font-weight="${active ? '700' : '400'}">${s.name}</text>
+          </g>
+        `;
+      }).join('');
+
+      // 渲染海拔剖面图
+      const svg = document.getElementById('altSvg');
+      const w = 320, h = 72;
+      const maxAlt = Math.max(...r.stops.map(s => s.alt), 1000) * 1.15;
+      const step = w / (r.stops.length - 1);
+      const pts = r.stops.map((s, i) => ({
+        x: i * step,
+        y: h - (s.alt / maxAlt) * (h - 18) - 6,
+        s, i
+      }));
+      const lineD = 'M' + pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L');
+      const areaD = `M0,${h} L` + pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L') + ` L${w},${h} Z`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="hwyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F5B82E" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#14262C" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="#E6ECEE" stroke-width="1"/>
+        <path d="${areaD}" fill="url(#hwyGrad)"/>
+        <path d="${lineD}" fill="none" stroke="#14262C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" class="elev-draw"/>
+        ${pts.map(p => {
+          const active = p.i === state.stopIdx;
+          return `
+            <g onclick="selectStop(${p.i})" class="cursor-pointer">
+              <circle cx="${p.x}" cy="${p.y}" r="${active ? 5.5 : 3.8}" fill="${active ? '#E05246' : '#F5B82E'}" stroke="#14262C" stroke-width="1.4"/>
+              <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#64767C" font-size="8.2" font-weight="600">${p.s.alt}m</text>
+              <text x="${p.x}" y="${h + 14}" text-anchor="middle" fill="${active ? '#14262C' : '#64767C'}" font-size="9" font-weight="${active ? '700' : '400'}">${p.s.name}</text>
+            </g>
+          `;
+        }).join('')}
+      `;
+
+      const cur = r.stops[state.stopIdx];
+      document.getElementById('selectedStopBadge').innerText = `${cur.name} · ${cur.alt}m`;
+      document.getElementById('selectedStopDesc').innerText = `${cur.km}｜${cur.desc}`;
+    }
+
+    function selectStop(idx) {
+      playTap();
+      state.stopIdx = idx;
+      renderRoam();
+    }
+
+    // ==================== TAB 2：沿途路书 ====================
+    function renderRoadbook() {
+      const r = ROUTES[state.routeId];
+      document.getElementById('rbRouteName').innerText = r.name;
+      const done = r.stops.filter(s => state.checkedIds.includes(s.id)).length;
+      document.getElementById('rbRatio').innerText = done;
+      document.getElementById('rbTotal').innerText = `/ ${r.stops.length} 站`;
+      document.getElementById('rbProgressFill').style.width = `${Math.round((done / r.stops.length) * 100)}%`;
+
+      document.getElementById('rbTimeline').innerHTML = r.stops.map(s => {
+        const checked = state.checkedIds.includes(s.id);
+        const playing = state.playingId === s.id;
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-[0_4px_16px_rgba(20,38,44,0.05)] space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded bg-hwy/20 text-[#8E6400] text-[10px] font-bold">${s.km}</span>
+                  <h4 class="text-[15px] font-bold text-ink">${s.name}</h4>
+                </div>
+                <p class="text-[12px] text-muted mt-1 leading-relaxed">${s.desc}</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${s.warn ? 'bg-danger/12 text-danger' : 'bg-safe/12 text-safe'}">
+                ${s.alt}m
+              </span>
+            </div>
+
+            <!-- 非遗声音导览条 -->
+            <button onclick="toggleAudio('${s.id}')" class="w-full bg-snow rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 active:bg-slate-200/70 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-full ${playing ? 'bg-hwy text-deepbg' : 'bg-deepbg text-white'} flex items-center justify-center text-[10px] shrink-0">
+                  ${playing ? '❚❚' : '▶'}
+                </span>
+                <span class="text-[12px] text-ink font-medium truncate">非遗声景：${s.audio}</span>
+              </div>
+              ${playing ? `
+                <div class="flex items-end gap-[2.5px] h-4 shrink-0">
+                  <span class="w-[2.5px] bg-hwy rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] bg-deepbg rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] bg-hwy rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] bg-deepbg rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] bg-hwy rounded-full eq-bar"></span>
+                </div>
+              ` : `<span class="text-[10px] text-muted shrink-0">点击播放</span>`}
+            </button>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] text-muted">${s.warn ? '高海拔预警路段' : '常规观景站点'}</span>
+              <button onclick="toggleCheck('${s.id}', '${s.name}')" class="px-4 py-1.5 rounded-full text-[12px] font-semibold transition active:scale-95 ${checked ? 'bg-safe text-white' : 'bg-deepbg text-white'} ${state.lastCheckedId === s.id && checked ? 'btn-check-pop' : ''}">
+                ${checked ? '已打卡 ✓' : 'LBS 打卡'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(id, name) {
+      const idx = state.checkedIds.indexOf(id);
+      if (idx > -1) {
+        state.checkedIds.splice(idx, 1);
+        state.lastCheckedId = '';
+        playTap();
+        showWxToast(`已取消【${name}】打卡`);
+      } else {
+        state.checkedIds.push(id);
+        state.lastCheckedId = id;
+        playCheckChime();
+        showWxToast(`✓ 已打卡【${name}】`);
+      }
+      renderRoadbook();
+      renderBadges();
+    }
+
+    function toggleAudio(id) {
+      playTap();
+      state.playingId = state.playingId === id ? '' : id;
+      if (state.playingId) {
+        startAmbient();
+        showWxToast('🎵 正在播放非遗环境声景');
+      } else {
+        stopAmbient();
+      }
+      renderRoadbook();
+    }
+
+    // ==================== TAB 3：安全补给 ====================
+    function renderConditions() {
+      document.getElementById('roadConditions').innerHTML = ROAD_CONDITIONS.map(c => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[13px] font-semibold text-ink">${c.name}</div>
+            <div class="text-[11px] text-muted mt-0.5">${c.detail}</div>
+          </div>
+          <span class="shrink-0 flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full ${c.cls}">
+            <span class="w-1.5 h-1.5 rounded-full bg-current status-dot"></span>
+            ${c.status}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function updateRisk() {
+      const alt = parseInt(document.getElementById('altRange').value, 10);
+      const spo2 = parseInt(document.getElementById('spo2Range').value, 10);
+      document.getElementById('altValText').innerText = alt.toLocaleString() + ' m';
+      const spo2El = document.getElementById('spo2ValText');
+      spo2El.innerText = spo2 + '%';
+
+      const card = document.getElementById('riskCard');
+      const isHigh = spo2 < 82 || (alt >= 4500 && spo2 < 86);
+      if (isHigh) {
+        if (!state.lastRiskHigh) playAlertPulse();
+        spo2El.className = 'font-bold text-danger text-[15px]';
+        card.className = 'rounded-xl p-3.5 bg-danger/12 text-[#8C261D] space-y-1 transition-all duration-300';
+        card.innerHTML = `<div class="text-[13px] font-bold">高风险 · 警惕急性高原反应</div><p class="text-[11.5px] leading-relaxed">当前指标偏低，请立即停车吸氧休息；如伴随剧烈头痛或呼吸困难，请尽快下撤至低海拔地区并联系应急救援。</p>`;
+      } else if (spo2 < 90 || alt >= 4200) {
+        spo2El.className = 'font-bold text-[#B88000] text-[15px]';
+        card.className = 'rounded-xl p-3.5 bg-hwy/20 text-[#7A5400] space-y-1 transition-all duration-300';
+        card.innerHTML = `<div class="text-[13px] font-bold">中风险 · 建议放缓行程</div><p class="text-[11.5px] leading-relaxed">存在轻度低氧反应，注意头部保暖、放慢步行节奏，夜间建议选择海拔更低的城镇留宿。</p>`;
+      } else {
+        spo2El.className = 'font-bold text-safe text-[15px]';
+        card.className = 'rounded-xl p-3.5 bg-safe/12 text-[#1D6B50] space-y-1 transition-all duration-300';
+        card.innerHTML = `<div class="text-[13px] font-bold">低风险 · 状态良好</div><p class="text-[11.5px] leading-relaxed">血氧饱和度平稳，可正常沿途观景打卡，建议保持规律补水、每 2 小时停车休整。</p>`;
+      }
+      state.lastRiskHigh = isHigh;
+    }
+
+    // ==================== TAB 4：我的勋章 ====================
+    function renderBadges() {
+      const done = state.checkedIds.length;
+      const unlockedCount = BADGES.filter(b => done >= b.need).length;
+      document.getElementById('statSpotsDone').innerText = done;
+      document.getElementById('statTotalKm').innerText = (done * 520).toLocaleString();
+      document.getElementById('statBadgesDone').innerText = `${unlockedCount} / ${BADGES.length}`;
+
+      document.getElementById('badgeGrid').innerHTML = BADGES.map(b => {
+        const unlocked = done >= b.need;
+        const flipped = state.flippedIds.includes(b.id);
+        return `
+          <div onclick="flipBadge('${b.id}')" class="perspective h-40 cursor-pointer">
+            <div class="preserve-3d relative w-full h-full ${flipped ? 'is-flipped' : ''}">
+              <!-- 正面 -->
+              <div class="backface-hidden absolute inset-0 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_16px_rgba(20,38,44,0.06)] ${unlocked ? 'bg-white text-ink badge-sheen' : 'bg-white/70 text-muted opacity-75'}">
+                <div class="text-4xl mb-2 ${unlocked ? '' : 'grayscale'}">${unlocked ? b.icon : '🔒'}</div>
+                <div class="text-[14px] font-bold">${b.name}</div>
+                <div class="text-[11px] mt-1 ${unlocked ? 'text-[#946800]' : 'text-muted'}">
+                  ${unlocked ? '已解锁 · 点击翻转' : `需打卡 ${b.need} 个站点`}
+                </div>
+              </div>
+              <!-- 背面 -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl p-4 bg-deepbg text-white flex flex-col justify-between shadow-md">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="text-hwy font-bold">${b.name}</span>
+                  <span class="text-white/50">${unlocked ? '已点亮' : '未解锁'}</span>
+                </div>
+                <p class="text-[11.5px] text-white/90 leading-relaxed">${b.story}</p>
+                <div class="text-[9px] text-center text-white/40 pt-1 border-t border-white/10">点击翻回正面</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function flipBadge(id) {
+      playFlipSound();
+      const idx = state.flippedIds.indexOf(id);
+      if (idx > -1) state.flippedIds.splice(idx, 1);
+      else state.flippedIds.push(id);
+      renderBadges();
+    }
+
+    // ==================== 微信风格 Toast ====================
+    let toastTimer;
+    function showWxToast(msg) {
+      const el = document.getElementById('wxToast');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+  </script>
+</body>
+</html>
